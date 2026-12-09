@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { usePlanner } from '../../hooks/usePlanner';
 import { useShopping } from '../../hooks/useShopping';
@@ -10,6 +10,7 @@ import AddMealModal from '../../components/AddMealModal/AddMealModal';
 import MealPicker from '../../components/MealPicker/MealPicker';
 import Toast from '../../components/common/Toast';
 import dummyRecipes from '../../data/recipes';
+import { SIGNATURE_BOWLS } from '../../data/signatureBowls';
 import './Planner.css';
 
 const API_CATEGORIES = ['All', 'Chicken', 'Vegetarian', 'Pasta', 'Seafood', 'Dessert'];
@@ -85,6 +86,26 @@ const Planner = () => {
       fetchRecipes(debouncedSearch, selectedApiCategory);
     }
   }, [activeTab, debouncedSearch, selectedApiCategory, fetchRecipes]);
+
+  const pickerRecipes = useMemo(() => {
+    let savedFavorites = [];
+    try {
+      const raw = localStorage.getItem('cleancook-favorites');
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) savedFavorites = parsed;
+    } catch {
+      savedFavorites = [];
+    }
+
+    const seen = new Set();
+    return [...SIGNATURE_BOWLS, ...dummyRecipes, ...savedFavorites].filter((item) => {
+      if (!item) return false;
+      const key = item.id || item.idMeal || (item.name || item.strMeal || '').toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, []);
 
   // Transform MealDB item into clean meal object
   const formatApiMeal = (meal) => {
@@ -435,7 +456,7 @@ const Planner = () => {
       <MealPicker
         isOpen={isMealPickerOpen}
         slotInfo={activeSlotForPicker}
-        recipes={dummyRecipes}
+        recipes={pickerRecipes}
         onSelectMeal={handleSelectMealFromPicker}
         onClose={() => setIsMealPickerOpen(false)}
         onOpenCustomModal={() => handleOpenAddModal(activeSlotForPicker.mealType)}
