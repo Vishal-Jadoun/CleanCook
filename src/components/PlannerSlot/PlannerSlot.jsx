@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { usePlanner } from '../../hooks/usePlanner';
 import MealCard from '../MealCard/MealCard';
 import './PlannerSlot.css';
@@ -11,6 +11,18 @@ const SLOTS = [
   { key: 'snack', label: 'Snack', icon: '🍎' }
 ];
 
+const getProfileCalorieTarget = () => {
+  try {
+    const saved = localStorage.getItem('cleancook-profile');
+    if (!saved) return 2000;
+    const parsed = JSON.parse(saved);
+    const calories = Number(parsed?.dailyCalories);
+    return Number.isFinite(calories) && calories > 0 ? calories : 2000;
+  } catch {
+    return 2000;
+  }
+};
+
 const PlannerSlot = ({
   dayName,
   dayData,
@@ -21,6 +33,17 @@ const PlannerSlot = ({
 }) => {
   const { setMeal, removeMeal, clearDay } = usePlanner();
   const [selectedMeal, setSelectedMeal] = useState(null);
+  const [targetCals, setTargetCals] = useState(getProfileCalorieTarget);
+
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (e.key === 'cleancook-profile') {
+        setTargetCals(getProfileCalorieTarget());
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   const meals = dayData?.meals || {};
   const nutrients = dayData?.totalNutrients || {
@@ -69,7 +92,6 @@ const PlannerSlot = ({
     }
   };
 
-  const targetCals = 2000;
   const calPercent = Math.min(
     100,
     Math.round((nutrients.calories / targetCals) * 100)
