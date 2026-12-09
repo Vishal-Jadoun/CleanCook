@@ -26,3 +26,6 @@ dist-ssr
 # Memory & local files
 .antigravity
 esc
+.env
+.env.local
+coverage

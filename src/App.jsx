@@ -1,45 +1,53 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
-import Home from './pages/Home/Home';
-import Recipes from './pages/Recipes/Recipes';
-import RecipeDetails from './pages/RecipeDetails/RecipeDetails';
-import Login from './pages/Login/Login';
-import Signup from './pages/Signup/Signup';
-import Profile from './pages/Profile/Profile';
-import Dashboard from './pages/Dashboard/Dashboard';
-import Planner from './pages/Planner/Planner';
-import Shopping from './pages/Shopping/Shopping';
 
 // Import the Context Providers
 import { PlannerProvider } from './context/PlannerContext';
 import { ShoppingProvider } from './context/ShoppingContext';
+import { FavoritesProvider } from './context/FavoritesContext';
 
 import './App.css';
+
+const Home = lazy(() => import('./pages/Home/Home'));
+const Recipes = lazy(() => import('./pages/Recipes/Recipes'));
+const RecipeDetails = lazy(() => import('./pages/RecipeDetails/RecipeDetails'));
+const Login = lazy(() => import('./pages/Login/Login'));
+const Signup = lazy(() => import('./pages/Signup/Signup'));
+const Profile = lazy(() => import('./pages/Profile/Profile'));
+const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
+const Planner = lazy(() => import('./pages/Planner/Planner'));
+const Shopping = lazy(() => import('./pages/Shopping/Shopping'));
+const NotFound = lazy(() => import('./pages/NotFound/NotFound'));
 
 function App() {
   return (
     <BrowserRouter>
-      <ShoppingProvider>
-        <PlannerProvider>
-          <Navbar />
-          <main id="main-content">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/recipes" element={<Recipes />} />
-              <Route path="/recipe/:id" element={<RecipeDetails />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/planner" element={<Planner />} />
-              <Route path="/shopping" element={<Shopping />} />
-            </Routes>
-          </main>
-          <Footer />
-        </PlannerProvider>
-      </ShoppingProvider>
+      <FavoritesProvider>
+        <ShoppingProvider>
+          <PlannerProvider>
+            <Navbar />
+            <main id="main-content">
+              <Suspense fallback={<div style={{ padding: '48px 20px', textAlign: 'center' }}>Loading page...</div>}>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/recipes" element={<Recipes />} />
+                  <Route path="/recipe/:id" element={<RecipeDetails />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/signup" element={<Signup />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/planner" element={<Planner />} />
+                  <Route path="/shopping" element={<Shopping />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </main>
+            <Footer />
+          </PlannerProvider>
+        </ShoppingProvider>
+      </FavoritesProvider>
     </BrowserRouter>
   );
 }
