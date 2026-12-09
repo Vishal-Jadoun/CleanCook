@@ -1,8 +1,17 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { usePlanner } from "../../hooks/usePlanner";
+import { useFavorites } from "../../hooks/useFavorites";
+import {
+  getDailyNutrition,
+  normalizeRecipeForPlanner,
+} from "../../utils/groceryAggregator";
 import BMICalculator from "../../components/BMICalculator/BMICalculator";
 import WaterTracker from "../../components/WaterTracker/WaterTracker";
 import NutritionWidget from "../../components/NutritionWidget/NutritionWidget";
+import FavoritesCard from "../../components/FavoritesCard/FavoritesCard";
+import ProfileCard from "../../components/ProfileCard/ProfileCard";
+import Toast from "../../components/common/Toast";
 import "./Dashboard.css";
 
 const defaultProfile = {
@@ -42,22 +51,12 @@ function getGreeting() {
   return "Good evening";
 }
 
-const sampleNutrition = {
-  calories: 1450,
-  protein: 85,
-  carbs: 180,
-  fat: 45,
-};
-
-const recipeIdeas = [
-  { name: "Paneer Salad Bowl", icon: "🥗" },
-  { name: "Oats & Berries Crunch", icon: "🥣" },
-  { name: "South Indian Dosa", icon: "🥞" },
-  { name: "Superfood Avocado Bowl", icon: "🥑" },
-];
-
 function Dashboard() {
   const [profile, setProfile] = useState(loadDashboardProfile);
+  const navigate = useNavigate();
+
+  const { weeklyPlan, setMeal, toast, hideToast } = usePlanner();
+  const { favorites, isFavorite, toggleFavorite } = useFavorites();
 
   useEffect(() => {
     function handleStorage(e) {
@@ -69,11 +68,30 @@ function Dashboard() {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
+  const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+  const todayNutrition = getDailyNutrition(weeklyPlan, todayName);
+
   const greeting = getGreeting();
   const initial = profile.name.charAt(0).toUpperCase() || "A";
   const caloriePercent = Math.round(
-    (sampleNutrition.calories / Math.max(profile.dailyCalories, 1)) * 100
+    (todayNutrition.calories / Math.max(profile.dailyCalories, 1)) * 100
   );
+
+  function handleAddFavoriteToPlan(recipe) {
+    const parsedCalories = parseInt(recipe.calories, 10);
+    const mealInput = {
+      ...recipe,
+      calories: Number.isFinite(parsedCalories) ? parsedCalories : 450,
+    };
+    const normalizedMeal = normalizeRecipeForPlanner(mealInput);
+
+    const todayMeals = weeklyPlan[todayName]?.meals || {};
+    const openSlot =
+      ["breakfast", "lunch", "dinner"].find((slot) => !todayMeals[slot]) ||
+      "lunch";
+
+    setMeal(todayName, openSlot, normalizedMeal);
+  }
 
   return (
     <section id="dashboard-page" className="dashboard-page">
@@ -104,10 +122,10 @@ function Dashboard() {
             </div>
 
             <div className="summary-content">
-              <h3>Calories — Sample Day</h3>
+              <h3>Calories — {todayName}</h3>
 
               <div className="summary-number">
-                {sampleNutrition.calories.toLocaleString()}
+                {todayNutrition.calories.toLocaleString()}
               </div>
 
               <p>/ {profile.dailyCalories.toLocaleString()} kcal target</p>
@@ -116,7 +134,7 @@ function Dashboard() {
                 className="dashboard-calorie-progress"
                 value={Math.min(caloriePercent, 100)}
                 max="100"
-                aria-label="Sample calories compared with your saved profile goal"
+                aria-label="Daily planned calories compared with your saved profile goal"
               />
 
               <span className="progress-text">
@@ -124,7 +142,9 @@ function Dashboard() {
               </span>
 
               <small className="dashboard-note">
-                Intake is sample data. The target comes from your saved Profile.
+                {todayNutrition.calories > 0
+                  ? `Live intake from your ${todayName} meal plan. The target comes from your saved Profile.`
+                  : `No meals planned for ${todayName} yet. Add meals in your Weekly Planner.`}
               </small>
             </div>
           </article>
@@ -136,70 +156,96 @@ function Dashboard() {
 
         {/* Modular Nutrition Widget */}
         <NutritionWidget
-          nutrition={sampleNutrition}
+          nutrition={todayNutrition}
           targets={{
             calories: profile.dailyCalories,
             protein: 120,
             carbs: 250,
             fat: 65,
           }}
-          isSample={true}
+          isSample={false}
         />
 
         {/* Bottom Section */}
         <div className="bottom-section">
           <section className="favorites-section">
             <div className="section-title">
-              <h2>Recipe Ideas</h2>
+              <h2>Saved Favorites</h2>
               <Link to="/recipes">Browse recipes</Link>
             </div>
 
             <p className="dashboard-note">
-              Curated suggestions from our healthy bowl collection.
+              Your favorite recipes from CleanCook — view details or add them directly to today's plan.
             </p>
 
-            <div className="favorite-items">
-              {recipeIdeas.map((recipe) => (
-                <div className="favorite-card" key={recipe.name}>
-                  <div className="food-placeholder" aria-hidden="true">
-                    {recipe.icon}
-                  </div>
-
-                  <div className="favorite-info">
-                    <h3>{recipe.name}</h3>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {favorites.length === 0 ? (
+              <div className="favorites-empty">
+                <p>No favorite recipes saved yet.</p>
+                <Link to="/recipes" className="favorites-empty-link">
+                  Discover recipes
+                </Link>
+              </div>
+            ) : (
+              <div className="favorite-items">
+                {favorites.map((recipe) => (
+                  <FavoritesCard
+                    key={recipe.id}
+                    image={recipe.image}
+                    tag={recipe.category || recipe.area || "Healthy"}
+                    title={recipe.name}
+                    description={
+                      recipe.area
+                        ? `${recipe.area} • ${recipe.category || "Healthy"}`
+                        : `Saved ${recipe.category || "Healthy"} recipe`
+                    }
+                    calories={recipe.calories || "450"}
+                    time={recipe.prepTime || "25"}
+                    protein=""
+                    isFavorite={isFavorite(recipe.id)}
+                    onToggleFavorite={() => toggleFavorite(recipe)}
+                    onViewRecipe={() => navigate(`/recipe/${recipe.id}`)}
+                    onAddToPlan={() => handleAddFavoriteToPlan(recipe)}
+                  />
+                ))}
+              </div>
+            )}
           </section>
 
-          <section className="activity-section">
-            <div className="section-title">
-              <h2>Quick Actions</h2>
-            </div>
+          <div className="dashboard-sidebar">
+            <ProfileCard />
 
-            <Link className="dashboard-action" to="/profile">
-              👤 Edit your profile and health goals
-            </Link>
+            <section className="activity-section">
+              <div className="section-title">
+                <h2>Quick Actions</h2>
+              </div>
 
-            <Link className="dashboard-action" to="/planner">
-              📅 Open 7-day weekly meal planner
-            </Link>
+              <Link className="dashboard-action" to="/profile">
+                👤 Edit your profile and health goals
+              </Link>
 
-            <Link className="dashboard-action" to="/recipes">
-              🥗 Explore healthy recipes catalog
-            </Link>
+              <Link className="dashboard-action" to="/planner">
+                📅 Open 7-day weekly meal planner
+              </Link>
 
-            <Link className="dashboard-action" to="/shopping">
-              🛒 View smart grocery checklist
-            </Link>
+              <Link className="dashboard-action" to="/recipes">
+                🥗 Explore healthy recipes catalog
+              </Link>
 
-            <p className="dashboard-note">
-              Profile updates persist across page reloads and browser sessions.
-            </p>
-          </section>
+              <Link className="dashboard-action" to="/shopping">
+                🛒 View smart grocery checklist
+              </Link>
+
+              <p className="dashboard-note">
+                Profile updates persist across page reloads and browser sessions.
+              </p>
+            </section>
+          </div>
         </div>
       </div>
+
+      {toast && (
+        <Toast message={toast.message} type={toast.type} onClose={hideToast} />
+      )}
     </section>
   );
 }
