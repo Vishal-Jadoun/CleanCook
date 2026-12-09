@@ -11,6 +11,7 @@ import MealPicker from '../../components/MealPicker/MealPicker';
 import Toast from '../../components/common/Toast';
 import dummyRecipes from '../../data/recipes';
 import { SIGNATURE_BOWLS } from '../../data/signatureBowls';
+import { normalizeRecipeForPlanner } from '../../utils/groceryAggregator';
 import './Planner.css';
 
 const API_CATEGORIES = ['All', 'Chicken', 'Vegetarian', 'Pasta', 'Seafood', 'Dessert'];
@@ -107,7 +108,7 @@ const Planner = () => {
     });
   }, []);
 
-  // Transform MealDB item into clean meal object
+  // Transform MealDB item into clean meal object with deterministic macros
   const formatApiMeal = (meal) => {
     const ingredients = [];
     for (let i = 1; i <= 10; i++) {
@@ -118,19 +119,26 @@ const Planner = () => {
       }
     }
 
-    return {
+    const seed =
+      Number(meal.idMeal) ||
+      Array.from(String(meal.strMeal || '')).reduce((acc, ch) => acc + ch.charCodeAt(0), 0) ||
+      52772;
+
+    return normalizeRecipeForPlanner({
+      id: meal.idMeal,
       name: meal.strMeal,
-      calories: Math.floor(Math.random() * 250) + 400,
-      protein: Math.floor(Math.random() * 20) + 25,
-      carbs: Math.floor(Math.random() * 30) + 35,
-      fat: Math.floor(Math.random() * 10) + 12,
+      category: meal.strCategory || 'Chef Pick',
+      calories: 400 + (seed % 250),
+      protein: 25 + (seed % 20),
+      carbs: 35 + ((seed * 3) % 30),
+      fat: 12 + ((seed * 7) % 10),
       prepTime: '30 mins',
       tags: [meal.strCategory || 'Chef Pick', meal.strArea || 'International'].filter(Boolean),
       image: meal.strMealThumb,
       ingredients: ingredients.length
         ? ingredients
         : [{ item: meal.strMeal, amount: '1 meal' }]
-    };
+    });
   };
 
   const handleAddApiRecipe = (meal) => {
