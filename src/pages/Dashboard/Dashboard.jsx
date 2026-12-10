@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { usePlanner } from "../../hooks/usePlanner";
@@ -71,7 +71,23 @@ function Dashboard() {
   }, []);
 
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
-  const todayNutrition = getDailyNutrition(weeklyPlan, todayName);
+
+  // Memoize today's nutrition totals so they only recalculate when weeklyPlan or the day changes.
+  const todayNutrition = useMemo(
+    () => getDailyNutrition(weeklyPlan, todayName),
+    [weeklyPlan, todayName]
+  );
+
+  // Keep targets object reference stable for React.memo(NutritionWidget).
+  const nutritionTargets = useMemo(
+    () => ({
+      calories: profile.dailyCalories,
+      protein: 120,
+      carbs: 250,
+      fat: 65,
+    }),
+    [profile.dailyCalories]
+  );
 
   const hasSavedProfile = Boolean(localStorage.getItem("cleancook-profile"));
   const displayName = hasSavedProfile ? profile.name : user?.name || profile.name;
@@ -161,12 +177,7 @@ function Dashboard() {
         {/* Modular Nutrition Widget */}
         <NutritionWidget
           nutrition={todayNutrition}
-          targets={{
-            calories: profile.dailyCalories,
-            protein: 120,
-            carbs: 250,
-            fat: 65,
-          }}
+          targets={nutritionTargets}
           isSample={false}
         />
 

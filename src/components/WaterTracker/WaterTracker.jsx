@@ -1,5 +1,5 @@
 import "./WaterTracker.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, memo } from "react";
 
 function getToday() {
   return new Date().toLocaleDateString("en-CA");
@@ -195,4 +195,4 @@ function WaterTracker({ goal: goalProp }) {
   );
 }
 
-export default WaterTracker;
+export default memo(WaterTracker);

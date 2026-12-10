@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Link } from "react-router-dom";
 import "./NutritionWidget.css";
 
@@ -99,4 +100,4 @@ function NutritionWidget({
   );
 }
 
-export default NutritionWidget;
+export default memo(NutritionWidget);

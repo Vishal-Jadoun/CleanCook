@@ -70,6 +70,60 @@
     color: #2B253D;
 }
 
+#signup-page .auth-subtitle {
+    margin: 0 0 24px;
+    font-size: 14px;
+    color: #77727d;
+}
+
+#signup-page .input-box {
+    margin-bottom: 16px;
+}
+
+#signup-page .input-box input {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border: 1.5px solid #e4e1e8;
+    border-radius: 12px;
+    outline: none;
+    background: #F7F4FA;
+    color: #2B253D;
+    font-size: 14px;
+    transition: all 0.25s ease;
+}
+
+#signup-page .input-box input::placeholder {
+    color: #99949f;
+}
+
+#signup-page .input-box input:focus {
+    background: #ffffff;
+    border-color: #009688;
+    box-shadow: 0 0 0 3px rgba(0, 150, 136, 0.12);
+}
+
+#signup-page .auth-message {
+    margin: 14px 0 6px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: left;
+}
+
+#signup-page .auth-message.error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+#signup-page .auth-message.success {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
 .signup-btn {
     width: 100%;
     height: 48px;

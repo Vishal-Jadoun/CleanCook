@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import './FavoritesCard.css';
 
 function FavoritesCard({
@@ -96,4 +96,4 @@ function FavoritesCard({
   );
 }
 
-export default FavoritesCard;
+export default memo(FavoritesCard);
