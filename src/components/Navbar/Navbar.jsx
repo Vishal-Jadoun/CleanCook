@@ -1,8 +1,18 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import potLogo from '../../assets/pot.svg';
 import './Navbar.css';
 import userIcon from "../../assets/user.svg";
+
 function Navbar() {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate('/login');
+  }
+
   return (
     <nav className='navbar'>
       <div className='navbarContainer'>
@@ -20,7 +30,22 @@ function Navbar() {
         </ul>
 
         <div className='navbarActions'>
-          <Link to="/login" className='loginBtn'>Login</Link>
+          {isAuthenticated ? (
+            <>
+              <span className='navUserName' title={user?.email || user?.name}>
+                {user?.name || 'Account'}
+              </span>
+              <button
+                type="button"
+                className='loginBtn logoutBtn'
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className='loginBtn'>Login</Link>
+          )}
           <Link to="/dashboard" className='profileBtn' aria-label="Profile">
             <img src={userIcon} alt="Profile" className='profileSvg' />
           </Link>

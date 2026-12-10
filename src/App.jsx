@@ -4,6 +4,7 @@ import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 
 // Import the Context Providers
+import { AuthProvider } from './context/AuthContext';
 import { PlannerProvider } from './context/PlannerContext';
 import { ShoppingProvider } from './context/ShoppingContext';
 import { FavoritesProvider } from './context/FavoritesContext';
@@ -24,30 +25,32 @@ const NotFound = lazy(() => import('./pages/NotFound/NotFound'));
 function App() {
   return (
     <BrowserRouter>
-      <FavoritesProvider>
-        <ShoppingProvider>
-          <PlannerProvider>
-            <Navbar />
-            <main id="main-content">
-              <Suspense fallback={<div style={{ padding: '48px 20px', textAlign: 'center' }}>Loading page...</div>}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/recipes" element={<Recipes />} />
-                  <Route path="/recipe/:id" element={<RecipeDetails />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/signup" element={<Signup />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/planner" element={<Planner />} />
-                  <Route path="/shopping" element={<Shopping />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </main>
-            <Footer />
-          </PlannerProvider>
-        </ShoppingProvider>
-      </FavoritesProvider>
+      <AuthProvider>
+        <FavoritesProvider>
+          <ShoppingProvider>
+            <PlannerProvider>
+              <Navbar />
+              <main id="main-content">
+                <Suspense fallback={<div style={{ padding: '48px 20px', textAlign: 'center' }}>Loading page...</div>}>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/recipes" element={<Recipes />} />
+                    <Route path="/recipe/:id" element={<RecipeDetails />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/signup" element={<Signup />} />
+                    <Route path="/profile" element={<Profile />} />
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/planner" element={<Planner />} />
+                    <Route path="/shopping" element={<Shopping />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </main>
+              <Footer />
+            </PlannerProvider>
+          </ShoppingProvider>
+        </FavoritesProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

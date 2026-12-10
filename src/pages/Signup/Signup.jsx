@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import potLogo from '../../assets/pot.svg';
 import './Signup.css';
 
@@ -10,6 +11,14 @@ function Signup() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
   const [statusType, setStatusType] = useState('info');
+
+  const nameInputRef = useRef(null);
+  const { signup } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    nameInputRef.current?.focus();
+  }, []);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -38,8 +47,10 @@ function Signup() {
       return;
     }
 
+    signup({ name: name.trim(), email: email.trim() });
     setStatusType('success');
-    setMessage('Account form validated! (Front-end demo mode: no backend database is connected).');
+    setMessage('Account created! Redirecting to your dashboard...');
+    navigate('/dashboard');
   }
 
   return (
@@ -54,6 +65,7 @@ function Signup() {
         <form onSubmit={handleSubmit} noValidate>
           <div className="input-box">
             <input
+              ref={nameInputRef}
               id="signup-name"
               type="text"
               placeholder="Full Name"
@@ -129,10 +141,6 @@ function Signup() {
             {message}
           </p>
         )}
-
-        <div className="auth-demo-badge">
-          <small>ℹ️ Front-end demonstration — registration is simulated.</small>
-        </div>
 
         <div className="login-redirect">
           Already have an account?{' '}

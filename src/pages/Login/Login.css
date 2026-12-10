@@ -185,6 +185,34 @@
     transform: translateY(0);
 }
 
+.forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: -6px 0 10px;
+}
+
+.forgot-link-btn,
+.back-login-btn {
+    background: none;
+    border: none;
+    padding: 4px 0;
+    color: #9C27B0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.forgot-link-btn:hover,
+.back-login-btn:hover {
+    color: #009688;
+    text-decoration: underline;
+}
+
+.back-login-btn {
+    margin-top: 14px;
+}
+
 .signup {
     margin-top: 22px;
 

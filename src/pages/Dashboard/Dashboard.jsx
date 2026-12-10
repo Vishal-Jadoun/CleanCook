@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 import { usePlanner } from "../../hooks/usePlanner";
 import { useFavorites } from "../../hooks/useFavorites";
 import {
@@ -55,6 +56,7 @@ function Dashboard() {
   const [profile, setProfile] = useState(loadDashboardProfile);
   const navigate = useNavigate();
 
+  const { user } = useAuth();
   const { weeklyPlan, setMeal, toast, hideToast } = usePlanner();
   const { favorites, isFavorite, toggleFavorite } = useFavorites();
 
@@ -71,8 +73,10 @@ function Dashboard() {
   const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
   const todayNutrition = getDailyNutrition(weeklyPlan, todayName);
 
+  const hasSavedProfile = Boolean(localStorage.getItem("cleancook-profile"));
+  const displayName = hasSavedProfile ? profile.name : user?.name || profile.name;
   const greeting = getGreeting();
-  const initial = profile.name.charAt(0).toUpperCase() || "A";
+  const initial = displayName.charAt(0).toUpperCase() || "A";
   const caloriePercent = Math.round(
     (todayNutrition.calories / Math.max(profile.dailyCalories, 1)) * 100
   );
@@ -99,7 +103,7 @@ function Dashboard() {
         <header className="dashboard-header">
           <div>
             <h1>
-              {greeting}, <span>{profile.name}!</span> 👋
+              {greeting}, <span>{displayName}!</span> 👋
             </h1>
             <p>Welcome to your personal wellness and meal planning hub.</p>
           </div>
