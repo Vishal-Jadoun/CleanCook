@@ -1,11 +1,53 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './MealCard.css';
+
+const FAVORITES_STORAGE_KEY = 'cleancook-favorites';
+
+const readFavorites = () => {
+  try {
+    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const getMealKey = (meal) =>
+  meal?.id || meal?.idMeal || (meal?.name || meal?.strMeal || '').toLowerCase();
 
 const MealCard = ({ meal, onClose, onExportIngredients }) => {
   const [isFavorite, setIsFavorite] = useState(false);
 
+  useEffect(() => {
+    if (!meal) {
+      setIsFavorite(false);
+      return;
+    }
+    const mealKey = getMealKey(meal);
+    const saved = readFavorites();
+    setIsFavorite(saved.some((item) => getMealKey(item) === mealKey));
+  }, [meal]);
+
   if (!meal) return null;
+
+  const handleToggleFavorite = () => {
+    const mealKey = getMealKey(meal);
+    const saved = readFavorites();
+    const exists = saved.some((item) => getMealKey(item) === mealKey);
+
+    const updated = exists
+      ? saved.filter((item) => getMealKey(item) !== mealKey)
+      : [...saved, meal];
+
+    try {
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore storage quota errors
+    }
+    setIsFavorite(!exists);
+  };
 
   const calories = meal.nutrients?.calories ?? meal.calories ?? 0;
   const protein = meal.nutrients?.protein ?? meal.protein ?? 0;
@@ -31,7 +73,7 @@ const MealCard = ({ meal, onClose, onExportIngredients }) => {
 
           <button
             className={`heart-btn-overlay ${isFavorite ? 'active' : ''}`}
-            onClick={() => setIsFavorite(!isFavorite)}
+            onClick={handleToggleFavorite}
             type="button"
             aria-label="Toggle favorite"
           >
@@ -101,10 +143,6 @@ const MealCard = ({ meal, onClose, onExportIngredients }) => {
                 🛒 Add Ingredients to Shopping Cart
               </button>
             )}
-
-            <button className="get-plan-btn" type="button" onClick={onClose}>
-              Get Meal Plan
-            </button>
 
             <button className="dismiss-cta-btn" type="button" onClick={onClose}>
               Done
