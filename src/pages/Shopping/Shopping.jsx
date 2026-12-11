@@ -20,11 +20,11 @@ const CATEGORIES = [
 ];
 
 const RECOMMENDED_ITEMS = [
-  { name: 'Organic Bananas', category: 'Produce', price: 1.89, image: '🍌', store: 'FreshCo' },
-  { name: 'Greek Yogurt 0%', category: 'Dairy', price: 3.49, image: '🥛', store: 'DairyMart' },
-  { name: 'Rolled Oats (1kg)', category: 'Pantry', price: 4.20, image: '🌾', store: 'BulkBarn' },
-  { name: 'Grass-fed Beef Steak', category: 'Meat', price: 9.99, image: '🥩', store: 'ButcherCo' },
-  { name: 'Dark Chocolate 85%', category: 'Sweets', price: 3.19, image: '🍫', store: 'SweetShop' }
+  { name: 'Organic Bananas', category: 'Produce', price: 60, image: '🍌', store: 'FreshCo' },
+  { name: 'Greek Yogurt 0%', category: 'Dairy', price: 140, image: '🥛', store: 'DairyMart' },
+  { name: 'Rolled Oats (1kg)', category: 'Pantry', price: 180, image: '🌾', store: 'BulkBarn' },
+  { name: 'Grass-fed Beef Steak', category: 'Meat', price: 450, image: '🥩', store: 'ButcherCo' },
+  { name: 'Dark Chocolate 85%', category: 'Sweets', price: 220, image: '🍫', store: 'SweetShop' }
 ];
 
 /**

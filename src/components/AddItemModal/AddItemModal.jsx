@@ -37,7 +37,7 @@ const AddItemModal = ({ isOpen, onClose, onAdd }) => {
         return '';
       case 'price':
         if (value === '' || value === null) return 'Price is required.';
-        if (Number(value) <= 0) return 'Price must be greater than $0.00.';
+        if (Number(value) <= 0) return 'Price must be greater than ₹0.00.';
         return '';
       case 'qty':
         if (!value || Number(value) < 1) return 'Quantity must be at least 1.';
@@ -132,7 +132,7 @@ const AddItemModal = ({ isOpen, onClose, onAdd }) => {
 
         <div className="form-row-2col">
           <FormInput
-            label="Price ($)"
+            label="Price (₹)"
             id="price"
             type="number"
             step="0.01"
