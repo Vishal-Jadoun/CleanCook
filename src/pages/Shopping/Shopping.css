@@ -205,6 +205,28 @@
   outline: none;
 }
 
+.aisle-toggle-btn {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: #334155;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.aisle-toggle-btn:hover {
+  background: #f1f5f9;
+}
+
+.aisle-toggle-btn.active {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+}
+
 /* Category pills */
 .category-scroll-strip {
   display: flex;

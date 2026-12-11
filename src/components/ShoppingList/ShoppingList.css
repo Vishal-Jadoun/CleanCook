@@ -6,6 +6,27 @@
   border: 1px solid #f0edf5;
 }
 
+.aisle-group-section {
+  margin-bottom: 16px;
+}
+
+.aisle-group-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #047857;
+  background: #ecfdf5;
+  padding: 6px 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.aisle-group-count {
+  color: #6b7280;
+  font-weight: 600;
+}
+
 .shopping-list-header {
   display: flex;
   justify-content: space-between;

@@ -52,6 +52,7 @@ const Shopping = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'pending' | 'purchased'
   const [sortBy, setSortBy] = useState('name-asc'); // 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'qty-desc'
+  const [groupByAisle, setGroupByAisle] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Search, Filter & Sort Logic (Modules 61-66)
@@ -189,6 +190,15 @@ const Shopping = () => {
             <option value="qty-desc">Highest Quantity</option>
           </select>
         </div>
+
+        <button
+          type="button"
+          className={`aisle-toggle-btn ${groupByAisle ? 'active' : ''}`}
+          onClick={() => setGroupByAisle((prev) => !prev)}
+          aria-pressed={groupByAisle}
+        >
+          🗂 Group by Aisle
+        </button>
       </div>
 
       {/* Category Filter Pills */}
@@ -210,6 +220,7 @@ const Shopping = () => {
           <ShoppingList
             items={filteredAndSortedItems}
             totalPrice={totalPrice}
+            groupByAisle={groupByAisle}
             onTogglePurchased={togglePurchased}
             onUpdateQty={updateQty}
             onDelete={deleteItem}
