@@ -98,6 +98,35 @@ const Shopping = () => {
     showToast('Shopping list copied to clipboard!');
   };
 
+  const downloadListAsTxt = () => {
+    if (!items.length) {
+      showToast('No items to export.', 'info');
+      return;
+    }
+    const lines = [
+      'CleanCook Smart Shopping List',
+      '=============================',
+      ...items.map(
+        (i) =>
+          `[${i.purchased ? 'X' : ' '}] ${i.name} (${i.category || 'Pantry'}) x${i.qty} - ₹${(
+            i.price * i.qty
+          ).toFixed(2)}`
+      ),
+      '-----------------------------',
+      `Estimated Total: ₹${totalPrice.toFixed(2)}`
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'cleancook-shopping-list.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('Downloaded shopping list (.txt)!');
+  };
+
   const pendingCount = items.filter((i) => !i.purchased).length;
   const purchasedCount = items.filter((i) => i.purchased).length;
   const totalUnits = items.reduce((acc, i) => acc + i.qty, 0);
@@ -125,6 +154,9 @@ const Shopping = () => {
           </button>
           <button className="secondary-action-btn" onClick={copyListToClipboard}>
             📋 Copy List
+          </button>
+          <button className="secondary-action-btn" onClick={downloadListAsTxt}>
+            ⬇ Download .txt
           </button>
           <button className="primary-action-btn" onClick={() => setIsModalOpen(true)}>
             + Add Item
