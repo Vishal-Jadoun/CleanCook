@@ -154,4 +154,4 @@ const MealCard = ({ meal, onClose, onExportIngredients }) => {
   );
 };
 
-export default MealCard;
+export default React.memo(MealCard);

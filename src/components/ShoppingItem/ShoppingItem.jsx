@@ -63,4 +63,4 @@ const ShoppingItem = ({ item, onTogglePurchased, onUpdateQty, onDelete }) => {
   );
 };
 
-export default ShoppingItem;
+export default React.memo(ShoppingItem);
