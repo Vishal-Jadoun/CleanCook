@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Modal from '../common/Modal';
 import { FormInput, FormSelect } from '../common/FormInputs';
 import './AddItemModal.css';
@@ -28,6 +28,13 @@ const AddItemModal = ({ isOpen, onClose, onAdd }) => {
 
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const nameInputRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen && nameInputRef.current) {
+      nameInputRef.current.focus();
+    }
+  }, [isOpen]);
 
   const validateField = (field, value) => {
     switch (field) {
@@ -101,6 +108,7 @@ const AddItemModal = ({ isOpen, onClose, onAdd }) => {
     <Modal isOpen={isOpen} title="Add Grocery Item" onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate className="add-item-form">
         <FormInput
+          ref={nameInputRef}
           label="Item Name"
           id="name"
           placeholder="e.g. Organic Almond Milk"
