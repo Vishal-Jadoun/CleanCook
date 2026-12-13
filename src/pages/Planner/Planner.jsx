@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { usePlanner } from '../../hooks/usePlanner';
 import { useShopping } from '../../hooks/useShopping';
@@ -41,6 +41,14 @@ const Planner = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [activeSlotForModal, setActiveSlotForModal] = useState('lunch');
   const [isMealPickerOpen, setIsMealPickerOpen] = useState(false);
+  const slotSectionRef = useRef(null);
+
+  const handleSelectDay = useCallback((day) => {
+    setSelectedDay(day);
+    if (window.innerWidth <= 768 && slotSectionRef.current?.scrollIntoView) {
+      slotSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
   const [activeSlotForPicker, setActiveSlotForPicker] = useState({ day: 'Monday', mealType: 'breakfast' });
   const [activeMealDetail, setActiveMealDetail] = useState(null);
 
@@ -229,7 +237,7 @@ const Planner = () => {
                 <DayColumn
                   key={day}
                   dayName={day}
-                  onClick={() => setSelectedDay(day)}
+                  onClick={() => handleSelectDay(day)}
                   isActive={selectedDay === day}
                   calories={nutrients.calories}
                   mealCount={mealCount}
@@ -239,7 +247,7 @@ const Planner = () => {
           </div>
 
           {/* Active Day Planner Slot Card */}
-          <div className="active-day-slot-wrapper">
+          <div className="active-day-slot-wrapper" ref={slotSectionRef}>
             <PlannerSlot
               dayName={selectedDay}
               dayData={{
