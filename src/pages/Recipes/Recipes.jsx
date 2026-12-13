@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { searchMeals, filterByCategory } from '../../services/mealDbService';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { searchMeals, filterByCategory, filterByArea } from '../../services/mealDbService';
 import { useDebounce } from '../../hooks/useDebounce';
 import RecipeCard from '../../components/RecipeCard/RecipeCard';
 import SearchBar from '../../components/SearchBar/SearchBar';
@@ -12,17 +13,34 @@ const CATEGORIES = [
   'All', 'Chicken', 'Vegetarian', 'Pasta', 'Seafood', 'Dessert', 'Beef', 'Breakfast'
 ];
 
+const AREAS = [
+  'All', 'Indian', 'Italian', 'Mexican', 'American', 'Chinese', 'British'
+];
+
 const ITEMS_PER_PAGE = 12;
 
 function Recipes() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category') || 'All';
+
   const [searchInput, setSearchInput] = useState('');
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const [activeArea, setActiveArea] = useState('All');
   const [recipes, setRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [page, setPage] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
 
   const debouncedSearch = useDebounce(searchInput, 400);
+
+  useEffect(() => {
+    const paramCategory = searchParams.get('category');
+    if (paramCategory) {
+      setActiveCategory(paramCategory);
+      setActiveArea('All');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,6 +53,8 @@ function Recipes() {
         let results = [];
         if (debouncedSearch.trim()) {
           results = await searchMeals(debouncedSearch.trim());
+        } else if (activeArea && activeArea !== 'All') {
+          results = await filterByArea(activeArea);
         } else if (activeCategory && activeCategory !== 'All') {
           results = await filterByCategory(activeCategory);
         } else {
@@ -59,27 +79,44 @@ function Recipes() {
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch, activeCategory]);
+  }, [debouncedSearch, activeCategory, activeArea, retryCount]);
 
-  const handleCategoryClick = (category) => {
+  const handleCategoryClick = useCallback((category) => {
     setActiveCategory(category);
+    setActiveArea('All');
     setSearchInput('');
     setPage(0);
-  };
+    if (category === 'All') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ category });
+    }
+  }, [setSearchParams]);
 
-  const handleSearchChange = (e) => {
+  const handleAreaChange = useCallback((e) => {
+    setActiveArea(e.target.value);
+    setActiveCategory('All');
+    setSearchInput('');
+    setPage(0);
+    setSearchParams({});
+  }, [setSearchParams]);
+
+  const handleSearchChange = useCallback((e) => {
     setSearchInput(e.target.value);
     setActiveCategory('All');
+    setActiveArea('All');
     setPage(0);
-  };
+  }, []);
 
-  const handleClearSearch = () => {
+  const handleClearSearch = useCallback(() => {
     setSearchInput('');
     setPage(0);
-  };
+  }, []);
 
   const totalPages = Math.ceil(recipes.length / ITEMS_PER_PAGE);
-  const displayedRecipes = recipes.slice(page * ITEMS_PER_PAGE, (page + 1) * ITEMS_PER_PAGE);
+  const displayedRecipes = useMemo(() => {
+    return recipes.slice(page * ITEMS_PER_PAGE, (page + 1) * ITEMS_PER_PAGE);
+  }, [recipes, page]);
 
   return (
     <section id="recipes-page" className="recipes-page">
@@ -99,19 +136,37 @@ function Recipes() {
         />
       </div>
 
-      <div className="recipes-tag-filters" role="group" aria-label="Filter by category">
-        {CATEGORIES.map((category) => (
-          <button
-            key={category}
-            className={`tag-filter-btn ${activeCategory === category ? 'tag-filter-btn--active' : ''}`}
-            onClick={() => handleCategoryClick(category)}
+      <div className="recipes-controls-row">
+        <div className="recipes-tag-filters" role="group" aria-label="Filter by category">
+          {CATEGORIES.map((category) => (
+            <button
+              key={category}
+              className={`tag-filter-btn ${activeCategory === category ? 'tag-filter-btn--active' : ''}`}
+              onClick={() => handleCategoryClick(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <div className="recipes-area-filter">
+          <label htmlFor="area-filter-select">Cuisine:</label>
+          <select
+            id="area-filter-select"
+            value={activeArea}
+            onChange={handleAreaChange}
+            className="area-select"
           >
-            {category}
-          </button>
-        ))}
+            {AREAS.map((area) => (
+              <option key={area} value={area}>
+                {area === 'All' ? 'All Cuisines' : area}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {!debouncedSearch && activeCategory === 'All' && page === 0 && (
+      {!debouncedSearch && activeCategory === 'All' && activeArea === 'All' && page === 0 && (
         <section className="featured-recipes-section" aria-label="Chef's Featured Bowls">
           <div className="featured-section-header">
             <h2 className="featured-section-title">🥗 Chef's Featured Bowls</h2>
@@ -141,7 +196,7 @@ function Recipes() {
           <div className="recipes-error">
             <span className="error-icon" aria-hidden="true">⚠️</span>
             <p>Could not load recipes: {error}</p>
-            <button className="retry-btn" onClick={() => setActiveCategory((c) => c)}>Retry</button>
+            <button className="retry-btn" onClick={() => setRetryCount((n) => n + 1)}>Retry</button>
           </div>
         </div>
       )}
