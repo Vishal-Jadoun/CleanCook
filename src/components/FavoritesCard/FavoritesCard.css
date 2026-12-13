@@ -25,6 +25,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.fav-food-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .fav-food-icon {
@@ -71,6 +79,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm, 8px);
+  min-width: 0;
 }
 
 .fav-title {
@@ -79,6 +88,7 @@
   font-weight: 600;
   color: var(--color-text, #2b253d);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .fav-description {
@@ -86,6 +96,7 @@
   color: var(--color-text-light, #6c757d);
   line-height: 1.4;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Meta Stats */
@@ -112,6 +123,7 @@
 /* Actions */
 .fav-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-sm, 8px);
   margin-top: 8px;
 }

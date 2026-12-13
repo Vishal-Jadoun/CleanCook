@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 import "./Profile.css";
 
 const STORAGE_KEY = "cleancook-profile";
@@ -80,6 +82,9 @@ function Profile() {
   const [profileData, setProfileData] = useState(loadProfile);
   const [formData, setFormData] = useState({ ...profileData });
   const [message, setMessage] = useState("");
+
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     function handleStorageChange(event) {
@@ -181,6 +186,16 @@ function Profile() {
     setFormData({ ...profileData });
     setIsEditing(false);
     setMessage("");
+  }
+
+  function handleLogout() {
+    if (!isAuthenticated) {
+      setMessage("You are not currently logged in.");
+      return;
+    }
+
+    logout();
+    navigate("/login");
   }
 
   return (
@@ -344,7 +359,11 @@ function Profile() {
         <div className="profile-section-card settings-card">
           <div className="section-header">
             <h2>⚙️ Account Settings</h2>
-            <p>Account actions are placeholders in this demo.</p>
+            <p>
+              {isAuthenticated
+                ? `Signed in as ${user?.email || user?.name}.`
+                : "Sign in to manage your active CleanCook session."}
+            </p>
           </div>
 
           <div className="settings-actions">
@@ -363,9 +382,7 @@ function Profile() {
               type="button"
               id="btn-logout"
               className="btn-setting btn-outline"
-              onClick={() =>
-                setMessage("This demo has no authenticated login session.")
-              }
+              onClick={handleLogout}
             >
               🚪 Log Out
             </button>
