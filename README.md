@@ -1,32 +1,32 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
+<img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
 <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
-<img src="https://img.shields.io/badge/React_Router-6-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white" />
+<img src="https://img.shields.io/badge/React_Router-7-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white" />
+<img src="https://img.shields.io/badge/Jest-30-C21325?style=for-the-badge&logo=jest&logoColor=white" />
 <img src="https://img.shields.io/badge/CSS3-Vanilla-1572B6?style=for-the-badge&logo=css3&logoColor=white" />
 
 # 🥗 CleanCook
 
 ### *Eat Clean. Live Well. Cook Smart.*
 
-**CleanCook** is a premium, full-featured web application for discovering healthy recipes, planning weekly meals, and managing grocery shopping — all in one beautiful, modern interface.
+**CleanCook** is a responsive React web application for discovering healthy recipes via TheMealDB REST API, planning weekly meals, tracking daily nutrition and wellness metrics, and auto-generating smart grocery lists.
 
-> Built with React + Vite as a collaborative university project by a team of 3 developers.
+> Built with React 19 + Vite 8 + React Router v7 + Context API + Jest as a collaborative 3-member engineering project.
 
 </div>
 
 ---
 
-## ✨ What Does CleanCook Do?
+## ✨ Key Features
 
-CleanCook solves a simple problem: **eating healthy is hard when you don't know what to cook.** Our app gives users:
-
-- 🔍 A curated library of healthy, clean recipes to discover
-- 📋 Step-by-step cooking instructions and ingredient checklists  
-- 📅 A weekly meal planner to schedule breakfast, lunch, and dinner
-- 🛒 An auto-generated shopping list based on planned meals
-- 👤 A personal profile to track dietary goals and preferences
-- 🔐 Secure login and signup for personalized experiences
+- 🔍 **Live Recipe Discovery:** Search dishes with 400ms debouncing (`useDebounce`), filter by category or cuisine/area, browse Chef's Featured Bowls, and view paginated results powered by TheMealDB API.
+- 📖 **Dynamic Recipe Details (`/recipe/:id`):** Multi-source lookup across Signature Bowls, local datasets, TheMealDB, and DummyJSON, with extracted ingredient checklists, cooking steps, related recipes, favorite toggles, and `+ Add to Planner`.
+- ❤️ **Global Favorites & Auth Session:** `FavoritesContext` and `AuthContext` backed by `localStorage` with controlled validation on Login/Signup and navbar user state.
+- 📅 **Interactive 7-Day Meal Planner (`/planner`):** Drag-and-drop meal slots (`PlannerSlot`), `MealPicker` modal, custom `AddMealModal`, `MealCard` modal, API Explorer (`axios`), and weekly macro analytics.
+- 🛒 **Smart Shopping List (`/shopping`):** Auto-sync ingredients from scheduled meals (`groceryAggregator.js`), aisle grouping, search/filter/sort (`useMemo`), quantity controls, and `.txt` / clipboard export.
+- 📊 **Wellness Dashboard & Profile (`/dashboard`, `/profile`):** Live daily calorie/macro widget fed from planned meals (`getDailyNutrition`), interactive BMI Calculator, daily Water Intake tracker, and persistent Profile settings.
+- ⚡ **Production Optimizations:** Route-based code splitting (`React.lazy` + `Suspense`), component memoization (`React.memo`, `useMemo`, `useCallback`), `useRef` focus helpers, and Jest unit/integration tests.
 
 ---
 
@@ -34,43 +34,70 @@ CleanCook solves a simple problem: **eating healthy is hard when you don't know 
 
 | Technology | Purpose |
 |---|---|
-| **React.js 18** | UI component architecture |
-| **Vite 8** | Lightning-fast build tool and dev server |
-| **React Router DOM v6** | Client-side page routing (SPA) |
-| **Vanilla CSS** | Custom styling with CSS Variables & Flexbox |
+| **React 19** | Functional components, hooks (`useState`, `useEffect`, `useRef`, `useMemo`, `useCallback`) |
+| **Vite 8** | Fast dev server, environment variables (`import.meta.env`), code-split production builds |
+| **React Router v7** | Client-side SPA routing, dynamic `:id` params, `?category=` query params, 404 fallback |
+| **Context API** | Shared global state (`AuthContext`, `FavoritesContext`, `PlannerContext`, `ShoppingContext`) |
+| **TheMealDB API (`fetch` & `axios`)** | Live recipe search, category/area filtering, single recipe lookup |
+| **Jest & React Testing Library** | Unit, hook, component, and page integration tests |
+| **Oxlint & Vercel** | Fast linting and SPA deployment config (`vercel.json`) |
 
 ---
 
 ## 📁 Project Structure
 
-```
+```text
 CleanCook/
-├── public/                     # Static public assets
+├── public/
 ├── src/
-│   ├── assets/                 # Images (bowl photos, icons, etc.)
-│   ├── components/             # Reusable UI components
-│   │   ├── Navbar/             # Top navigation bar
-│   │   ├── Footer/             # Global footer
-│   │   └── SearchBar/          # Recipe search input
-│   ├── pages/                  # One folder per page/route
-│   │   ├── Home/               # 🏠 Landing page + Day-at-a-Glance dashboard
-│   │   ├── Recipes/            # 🔍 Recipe discovery grid
-│   │   ├── RecipeDetails/      # 📖 Single recipe view (ingredients + steps)
-│   │   ├── Planner/            # 📅 Weekly meal planner
-│   │   ├── Shopping/           # 🛒 Grocery shopping list
-│   │   ├── Profile/            # 👤 User profile and stats
-│   │   ├── Login/              # 🔐 Authentication
-│   │   └── Signup/             # 📝 New account creation
-│   ├── data/                   # Static data and constants
-│   ├── hooks/                  # Custom React hooks
-│   ├── services/               # API service layer
-│   ├── styles/                 # Global shared styles
-│   ├── utils/                  # Helper/utility functions
-│   ├── App.jsx                 # Root component + route definitions
-│   └── main.jsx                # React DOM entry point
-├── index.html                  # HTML entry point
-├── vite.config.js              # Vite configuration
-└── package.json                # Dependencies and scripts
+│   ├── __mocks__/                # Static asset mock for Jest
+│   ├── assets/                   # Food photography and SVG icons
+│   ├── components/               # Reusable UI components & component tests
+│   │   ├── AddItemModal/
+│   │   ├── AddMealModal/
+│   │   ├── BMICalculator/
+│   │   ├── CategoryCard/
+│   │   ├── DayColumn/
+│   │   ├── FavoritesCard/
+│   │   ├── Footer/
+│   │   ├── MealCard/
+│   │   ├── MealPicker/
+│   │   ├── Navbar/
+│   │   ├── NutritionWidget/
+│   │   ├── PlannerSlot/
+│   │   ├── ProfileCard/
+│   │   ├── RecipeCard/
+│   │   ├── SearchBar/
+│   │   ├── ShoppingItem/
+│   │   ├── ShoppingList/
+│   │   ├── WaterTracker/
+│   │   └── common/               # Modal, Toast, FormInputs
+│   ├── context/                  # Auth, Favorites, Planner, and Shopping contexts
+│   ├── data/                     # Signature bowls, curated recipes, categories, seed data
+│   ├── hooks/                    # useAuth, useDebounce, useFavorites, usePlanner, useShopping
+│   ├── pages/                    # Route-level lazy-loaded pages
+│   │   ├── Dashboard/
+│   │   ├── Home/
+│   │   ├── Login/
+│   │   ├── NotFound/
+│   │   ├── Planner/
+│   │   ├── Profile/
+│   │   ├── RecipeDetails/
+│   │   ├── Recipes/
+│   │   ├── Shopping/
+│   │   └── Signup/
+│   ├── services/                 # mealDbService.js & API unit tests
+│   ├── styles/                   # CSS design tokens (variables.css)
+│   ├── utils/                    # groceryAggregator.js
+│   ├── App.jsx                   # Lazy routes, Suspense, Context providers
+│   └── main.jsx
+├── .env.example
+├── babel.config.cjs
+├── jest.config.cjs
+├── jest.setup.js
+├── vercel.json
+├── vite.config.js
+└── package.json
 ```
 
 ---
@@ -79,14 +106,16 @@ CleanCook/
 
 | Route | Page | Description |
 |---|---|---|
-| `/` | **Home** | Hero section, feature highlights, daily recipe inspiration, and dashboard |
-| `/recipes` | **Recipes** | Searchable grid of all available healthy recipes |
-| `/recipe/:id` | **Recipe Details** | Full recipe view with ingredients list and step-by-step instructions |
-| `/planner` | **Planner** | Drag-and-drop weekly meal planner |
-| `/shopping` | **Shopping** | Auto-generated grocery checklist |
-| `/profile` | **Profile** | User info, dietary goals, and activity stats |
-| `/login` | **Login** | User authentication |
-| `/signup` | **Signup** | New account registration |
+| `/` | **Home** | Hero banner, daily inspiration, category cards, day-at-a-glance schedule |
+| `/recipes` | **Recipes** | Debounced search, category pills, cuisine filter, pagination, Featured Bowls |
+| `/recipe/:id` | **Recipe Details** | Full ingredients, steps, favorite toggle, planner add, related recipes |
+| `/planner` | **Planner** | 7-day meal grid, drag-and-drop, MealPicker, API explorer, nutrition analytics |
+| `/shopping` | **Shopping** | Planner-synced grocery list, aisle grouping, filter/sort, `.txt`/clipboard export |
+| `/dashboard` | **Dashboard** | Live planner calories/macros, BMI Calculator, Water Tracker, saved favorites |
+| `/profile` | **Profile** | Persistent user measurements and daily nutrition/water goals |
+| `/login` | **Login** | Validated login form, AuthContext session, forgot password flow |
+| `/signup` | **Signup** | Account registration form with full field validation |
+| `*` | **Not Found** | Fallback 404 page with navigation back to Home |
 
 ---
 
@@ -94,9 +123,9 @@ CleanCook/
 
 ### Prerequisites
 - [Node.js](https://nodejs.org/) v18 or higher
-- npm (comes bundled with Node.js)
+- npm (bundled with Node.js)
 
-### Installation & Running
+### Local Setup
 
 ```bash
 # 1. Clone the repository
@@ -105,48 +134,54 @@ git clone https://github.com/Vishal-Jadoun/CleanCook.git
 # 2. Navigate into the project directory
 cd CleanCook
 
-# 3. Install all dependencies
+# 3. Install dependencies
 npm install
 
-# 4. Start the development server
+# 4. Configure environment variables
+cp .env.example .env
+
+# 5. Start the development server
 npm run dev
 ```
 
-Open your browser and go to **`http://localhost:5173`** 🎉
+Open **`http://localhost:5173`** in your browser.
 
-### Build for Production
+### Available Scripts
 
-```bash
-npm run build
-```
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Vite development server |
+| `npm test` | Run Jest & React Testing Library test suite |
+| `npm run test:coverage` | Run Jest tests with code coverage report |
+| `npm run lint` | Run Oxlint across `src/` |
+| `npm run build` | Build production bundle with lazy-loaded chunks into `dist/` |
+| `npm run preview` | Preview production build locally |
 
 ---
 
-## 🌿 Git Workflow
+## ☁️ Deploying to Vercel
 
-This project follows a **feature-branch workflow**:
+CleanCook includes [vercel.json](vercel.json) for SPA client-side route rewrites and [.env.example](.env.example) for environment configuration:
 
-- Every developer works on their own branch (e.g., `vishal-recipe`, `harnoor-shopping`)
-- Code is submitted via Pull Requests and reviewed before merging into `main`
-- The `main` branch always contains the stable, production-ready version of the app
+1. Import **`Vishal-Jadoun/CleanCook`** in the [Vercel Dashboard](https://vercel.com/new) (Framework Preset: **Vite**).
+2. Add environment variable **`VITE_MEALDB_BASE_URL`** = `https://www.themealdb.com/api/json/v1/1`.
+3. Deploy from branch **`main`** (Build Command: `npm run build`, Output Directory: `dist`).
 
 ---
 
 ## 👥 Team
 
-| Name | GitHub | Role |
+| Name | GitHub | Module Ownership |
 |---|---|---|
-| **Vishal Jadoun** | [@Vishal-Jadoun](https://github.com/Vishal-Jadoun) | Navbar, Footer, Hero Section, Recipes Page, Recipe Details Page |
-| **Harnoor Kaur Khakh** | [@HarnoorKaurKhakh](https://github.com/HarnoorKaurKhakh) | Meal Planner, Shopping List |
-| **Aditya Bansal** | [@ifakeaddy](https://github.com/ifakeaddy) | Login, Signup, Profile Page, Profile Card, Favorites |
+| **Vishal Jadoun** | [@Vishal-Jadoun](https://github.com/Vishal-Jadoun) | App Shell, Lazy Routing, Recipe Discovery, TheMealDB API, FavoritesContext, Jest Setup & Discovery Tests |
+| **Aditya Bansal** | [@ifakeaddy](https://github.com/ifakeaddy) | AuthContext, Login/Signup, Profile, BMI Calculator, Water Tracker, Nutrition Widget, Live Dashboard |
+| **Harnoor Kaur Khakh** | [@HarnoorKaurKhakh](https://github.com/HarnoorKaurKhakh) | 7-Day Meal Planner, Drag & Drop, MealPicker, Smart Shopping List, Grocery Aggregator |
 
 ---
 
 ## 📄 License
 
-This project was built for educational purposes as part of a university course project.
-
----
+Built for educational purposes as part of Front End Engineering-II (`25CSE0203`).
 
 <div align="center">
 
