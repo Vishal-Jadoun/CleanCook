@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getMealById, extractIngredients } from '../../services/mealDbService';
 import { usePlanner } from '../../hooks/usePlanner';
+import { useFavorites } from '../../hooks/useFavorites';
 import { SIGNATURE_BOWLS } from '../../data/signatureBowls';
 import localRecipes from '../../data/recipes';
 import './RecipeDetails.css';
@@ -11,6 +12,7 @@ const DUMMYJSON_URL = 'https://dummyjson.com/recipes';
 function RecipeDetails() {
   const { id } = useParams();
   const { setMeal, days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] } = usePlanner();
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -202,6 +204,19 @@ function RecipeDetails() {
   }
 
   const steps = formatInstructions(recipe.instructions);
+  const savedFavorite = isFavorite(id);
+
+  function handleToggleFavorite() {
+    toggleFavorite({
+      id: id,
+      name: recipe.name,
+      image: recipe.image,
+      category: recipe.category || 'Healthy',
+      area: recipe.area || '',
+      calories: recipe.calories || '450 cal',
+      prepTime: recipe.prepTime || '25 min',
+    });
+  }
 
   return (
     <section className="recipeDetailsPage">
@@ -262,6 +277,13 @@ function RecipeDetails() {
               onClick={handleAddToPlanner}
             >
               {addedToPlanner ? '✓ Added!' : '+ Add to Planner'}
+            </button>
+            <button
+              type="button"
+              className={`favDetailsBtn ${savedFavorite ? 'active' : ''}`}
+              onClick={handleToggleFavorite}
+            >
+              {savedFavorite ? '❤️ Saved' : '♡ Save Favorite'}
             </button>
           </div>
         </div>

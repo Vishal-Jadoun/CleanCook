@@ -1,4 +1,6 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
+import { useFavorites } from '../../hooks/useFavorites';
 import './RecipeCard.css';
 
 function getShortDescription(recipe) {
@@ -24,6 +26,8 @@ function getRecipeMeta(recipe) {
 }
 
 function RecipeCard({ recipe }) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+
   if (!recipe) return null;
 
   const id = recipe.id || recipe.idMeal;
@@ -33,6 +37,19 @@ function RecipeCard({ recipe }) {
   const desc = getShortDescription(recipe);
   const meta = getRecipeMeta(recipe);
   const route = recipe.route || `/recipe/${id}`;
+  const saved = isFavorite(id);
+
+  function handleFavoriteClick() {
+    toggleFavorite({
+      id: id,
+      name: name,
+      image: image,
+      category: recipe.category || recipe.strCategory || tag,
+      area: recipe.area || recipe.strArea || '',
+      calories: meta.calories,
+      prepTime: meta.prepTime,
+    });
+  }
 
   return (
     <div className="featured-bowl-card" role="listitem">
@@ -46,6 +63,14 @@ function RecipeCard({ recipe }) {
             e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80';
           }}
         />
+        <button
+          type="button"
+          className={`recipe-fav-btn ${saved ? 'recipe-fav-btn--active' : ''}`}
+          onClick={handleFavoriteClick}
+          aria-label={saved ? `Remove ${name} from favorites` : `Save ${name} to favorites`}
+        >
+          {saved ? '❤️' : '♡'}
+        </button>
         <span className="featured-bowl-badge">{tag}</span>
       </div>
 
@@ -70,4 +95,4 @@ function RecipeCard({ recipe }) {
   );
 }
 
-export default RecipeCard;
+export default memo(RecipeCard);
