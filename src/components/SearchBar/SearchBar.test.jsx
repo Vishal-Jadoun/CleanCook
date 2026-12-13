@@ -18,8 +18,10 @@ test('calls onChange when typing', () => {
 test('shows clear button when value is not empty and calls onClear', () => {
   const handleClear = jest.fn();
   render(<SearchBar value="chicken" onChange={() => {}} onClear={handleClear} />);
+  const input = screen.getByRole('textbox');
   const clearBtn = screen.getByRole('button', { name: 'Clear search' });
   expect(clearBtn).toBeInTheDocument();
   fireEvent.click(clearBtn);
   expect(handleClear).toHaveBeenCalled();
+  expect(input).toHaveFocus();
 });

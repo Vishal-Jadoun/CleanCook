@@ -131,6 +131,29 @@
   transform: translateY(-2px);
 }
 
+.favDetailsBtn {
+  padding: 10px 18px;
+  background-color: #ffffff;
+  color: var(--color-text, #2b253d);
+  border: 1px solid var(--color-border, #e0e0e0);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.favDetailsBtn:hover {
+  border-color: var(--color-primary, #9c27b0);
+}
+
+.favDetailsBtn.active {
+  background-color: #fff0f6;
+  border-color: #ec407a;
+  color: #c2185b;
+}
+
 .detailsContent {
   display: flex;
   gap: 40px;
