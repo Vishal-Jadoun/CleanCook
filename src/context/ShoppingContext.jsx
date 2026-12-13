@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import dummyShoppingList from '../data/shoppingList';
 import { aggregateWeeklyIngredients } from '../utils/groceryAggregator';
 import { ShoppingContext } from './shoppingContextInstance';
@@ -55,17 +55,17 @@ export const ShoppingProvider = ({ children }) => {
     localStorage.setItem('cleancook_shopping_items', JSON.stringify(items));
   }, [items]);
 
-  const showToast = (message, type = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => {
       setToast(null);
     }, 3500);
-  };
+  }, []);
 
-  const hideToast = () => setToast(null);
+  const hideToast = useCallback(() => setToast(null), []);
 
   // CRUD: Create
-  const addItem = ({ name, category = 'Produce', price = 2.99, qty = 1, store = 'FreshMart' }) => {
+  const addItem = useCallback(({ name, category = 'Produce', price = 2.99, qty = 1, store = 'FreshMart' }) => {
     const newItem = {
       id: `item-${Date.now()}`,
       name: name.trim(),
@@ -78,10 +78,10 @@ export const ShoppingProvider = ({ children }) => {
     };
     setItems((prev) => [newItem, ...prev]);
     showToast(`Added "${newItem.name}" to shopping cart!`);
-  };
+  }, [showToast]);
 
   // Add multiple ingredients exported from Planner
-  const addIngredientsToCart = (ingredients = [], mealName = 'Meal') => {
+  const addIngredientsToCart = useCallback((ingredients = [], mealName = 'Meal') => {
     if (!ingredients.length) return;
 
     const newItems = ingredients.map((ing, idx) => ({
@@ -97,10 +97,10 @@ export const ShoppingProvider = ({ children }) => {
 
     setItems((prev) => [...newItems, ...prev]);
     showToast(`Exported ${newItems.length} ingredients from "${mealName}" to Shopping Cart!`);
-  };
+  }, [showToast]);
 
   // Auto-aggregate and sync all ingredients from Planner (Task HAR-P14 & Milestone 3)
-  const syncWithPlanner = (weeklyPlan) => {
+  const syncWithPlanner = useCallback((weeklyPlan) => {
     const aggregated = aggregateWeeklyIngredients(weeklyPlan);
     if (!aggregated.length) {
       showToast('No planned meals with ingredients found in weekly planner.', 'info');
@@ -115,10 +115,10 @@ export const ShoppingProvider = ({ children }) => {
 
     showToast(`Synced ${aggregated.length} grocery items from Weekly Planner!`);
     return aggregated.length;
-  };
+  }, [showToast]);
 
   // CRUD: Update Quantity
-  const updateQty = (id, delta) => {
+  const updateQty = useCallback((id, delta) => {
     setItems((prev) =>
       prev.map((item) => {
         if (item.id === id) {
@@ -128,10 +128,10 @@ export const ShoppingProvider = ({ children }) => {
         return item;
       })
     );
-  };
+  }, []);
 
   // CRUD: Toggle Purchased
-  const togglePurchased = (id) => {
+  const togglePurchased = useCallback((id) => {
     setItems((prev) =>
       prev.map((item) => {
         if (item.id === id) {
@@ -144,19 +144,19 @@ export const ShoppingProvider = ({ children }) => {
         return item;
       })
     );
-  };
+  }, [showToast]);
 
   // CRUD: Delete
-  const deleteItem = (id) => {
+  const deleteItem = useCallback((id) => {
     const target = items.find((i) => i.id === id);
     setItems((prev) => prev.filter((item) => item.id !== id));
     if (target) {
       showToast(`Removed "${target.name}" from shopping cart.`, 'info');
     }
-  };
+  }, [items, showToast]);
 
   // Bulk: Clear Purchased
-  const clearPurchased = () => {
+  const clearPurchased = useCallback(() => {
     const count = items.filter((i) => i.purchased).length;
     if (count === 0) {
       showToast('No purchased items to clear.', 'info');
@@ -164,30 +164,53 @@ export const ShoppingProvider = ({ children }) => {
     }
     setItems((prev) => prev.filter((i) => !i.purchased));
     showToast(`Cleared ${count} purchased item${count > 1 ? 's' : ''}!`);
-  };
+  }, [items, showToast]);
 
   // Derived State
-  const totalPrice = items.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const activeItemsCount = items.filter((i) => !i.purchased).length;
+  const totalPrice = useMemo(
+    () => items.reduce((sum, item) => sum + item.price * item.qty, 0),
+    [items]
+  );
+  const activeItemsCount = useMemo(
+    () => items.filter((i) => !i.purchased).length,
+    [items]
+  );
+
+  const value = useMemo(
+    () => ({
+      items,
+      totalPrice,
+      activeItemsCount,
+      addItem,
+      addIngredientsToCart,
+      syncWithPlanner,
+      updateQty,
+      togglePurchased,
+      deleteItem,
+      clearPurchased,
+      toast,
+      showToast,
+      hideToast
+    }),
+    [
+      items,
+      totalPrice,
+      activeItemsCount,
+      addItem,
+      addIngredientsToCart,
+      syncWithPlanner,
+      updateQty,
+      togglePurchased,
+      deleteItem,
+      clearPurchased,
+      toast,
+      showToast,
+      hideToast
+    ]
+  );
 
   return (
-    <ShoppingContext.Provider
-      value={{
-        items,
-        totalPrice,
-        activeItemsCount,
-        addItem,
-        addIngredientsToCart,
-        syncWithPlanner,
-        updateQty,
-        togglePurchased,
-        deleteItem,
-        clearPurchased,
-        toast,
-        showToast,
-        hideToast
-      }}
-    >
+    <ShoppingContext.Provider value={value}>
       {children}
     </ShoppingContext.Provider>
   );

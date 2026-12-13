@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Modal from '../common/Modal';
 import { FormInput, FormSelect } from '../common/FormInputs';
 import './AddMealModal.css';
@@ -23,11 +23,15 @@ const AddMealModal = ({
 }) => {
   const [targetDay, setTargetDay] = useState(defaultDay);
   const [slot, setSlot] = useState(defaultSlot);
+  const nameInputRef = useRef(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (isOpen) {
       setTargetDay(defaultDay);
       setSlot(defaultSlot);
+      if (nameInputRef.current) {
+        nameInputRef.current.focus();
+      }
     }
   }, [isOpen, defaultDay, defaultSlot]);
   const [formData, setFormData] = useState({
@@ -156,6 +160,7 @@ const AddMealModal = ({
         </div>
 
         <FormInput
+          ref={nameInputRef}
           label="Meal / Recipe Name"
           id="name"
           placeholder="e.g. Lemon Herb Roasted Chicken"

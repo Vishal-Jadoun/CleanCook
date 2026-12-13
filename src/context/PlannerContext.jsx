@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { PlannerContext } from './plannerContextInstance';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -118,17 +118,17 @@ export const PlannerProvider = ({ children }) => {
     localStorage.setItem('cleancook_weekly_plan', JSON.stringify(weeklyPlan));
   }, [weeklyPlan]);
 
-  const showToast = (message, type = 'success') => {
+  const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => {
       setToast(null);
     }, 3500);
-  };
+  }, []);
 
-  const hideToast = () => setToast(null);
+  const hideToast = useCallback(() => setToast(null), []);
 
   // CRUD: Set or update meal in a specific slot
-  const setMeal = (day, slotKey, mealData) => {
+  const setMeal = useCallback((day, slotKey, mealData) => {
     const slotNormalized = slotKey.toLowerCase();
     setWeeklyPlan((prev) => {
       const dayData = prev[day] || { meals: {} };
@@ -144,10 +144,10 @@ export const PlannerProvider = ({ children }) => {
       };
     });
     showToast(`Added "${mealData.name}" to ${day} ${slotKey}!`);
-  };
+  }, [showToast]);
 
   // CRUD: Delete meal from a slot
-  const removeMeal = (day, slotKey) => {
+  const removeMeal = useCallback((day, slotKey) => {
     const slotNormalized = slotKey.toLowerCase();
     setWeeklyPlan((prev) => {
       const dayData = prev[day] || { meals: {} };
@@ -162,29 +162,29 @@ export const PlannerProvider = ({ children }) => {
       };
     });
     showToast(`Removed ${slotKey} meal for ${day}.`, 'info');
-  };
+  }, [showToast]);
 
   // CRUD: Clear single day
-  const clearDay = (day) => {
+  const clearDay = useCallback((day) => {
     setWeeklyPlan((prev) => ({
       ...prev,
       [day]: { meals: {} }
     }));
     showToast(`Cleared all meals for ${day}.`, 'info');
-  };
+  }, [showToast]);
 
   // CRUD: Clear full week
-  const clearWeek = () => {
+  const clearWeek = useCallback(() => {
     const emptyPlan = {};
     DAYS.forEach((d) => {
       emptyPlan[d] = { meals: {} };
     });
     setWeeklyPlan(emptyPlan);
     showToast('Weekly plan cleared.', 'info');
-  };
+  }, [showToast]);
 
   // Derived: Calculate nutrients for a given day
-  const calculateDayNutrients = (day) => {
+  const calculateDayNutrients = useCallback((day) => {
     const meals = weeklyPlan[day]?.meals || {};
     let calories = 0;
     let protein = 0;
@@ -201,10 +201,10 @@ export const PlannerProvider = ({ children }) => {
     });
 
     return { calories, protein, fat, carbs };
-  };
+  }, [weeklyPlan]);
 
   // Derived: Weekly metrics
-  const getWeeklyMetrics = () => {
+  const getWeeklyMetrics = useCallback(() => {
     let totalMeals = 0;
     let totalCals = 0;
     DAYS.forEach((day) => {
@@ -218,24 +218,38 @@ export const PlannerProvider = ({ children }) => {
 
     const avgDailyCals = Math.round(totalCals / 7);
     return { totalMeals, totalCals, avgDailyCals };
-  };
+  }, [weeklyPlan]);
+
+  const value = useMemo(
+    () => ({
+      weeklyPlan,
+      days: DAYS,
+      setMeal,
+      removeMeal,
+      clearDay,
+      clearWeek,
+      calculateDayNutrients,
+      getWeeklyMetrics,
+      toast,
+      showToast,
+      hideToast
+    }),
+    [
+      weeklyPlan,
+      setMeal,
+      removeMeal,
+      clearDay,
+      clearWeek,
+      calculateDayNutrients,
+      getWeeklyMetrics,
+      toast,
+      showToast,
+      hideToast
+    ]
+  );
 
   return (
-    <PlannerContext.Provider
-      value={{
-        weeklyPlan,
-        days: DAYS,
-        setMeal,
-        removeMeal,
-        clearDay,
-        clearWeek,
-        calculateDayNutrients,
-        getWeeklyMetrics,
-        toast,
-        showToast,
-        hideToast
-      }}
-    >
+    <PlannerContext.Provider value={value}>
       {children}
     </PlannerContext.Provider>
   );

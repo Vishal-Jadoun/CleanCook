@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { usePlanner } from '../../hooks/usePlanner';
 import { useShopping } from '../../hooks/useShopping';
@@ -10,6 +10,8 @@ import AddMealModal from '../../components/AddMealModal/AddMealModal';
 import MealPicker from '../../components/MealPicker/MealPicker';
 import Toast from '../../components/common/Toast';
 import dummyRecipes from '../../data/recipes';
+import { SIGNATURE_BOWLS } from '../../data/signatureBowls';
+import { normalizeRecipeForPlanner } from '../../utils/groceryAggregator';
 import './Planner.css';
 
 const API_CATEGORIES = ['All', 'Chicken', 'Vegetarian', 'Pasta', 'Seafood', 'Dessert'];
@@ -39,6 +41,14 @@ const Planner = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [activeSlotForModal, setActiveSlotForModal] = useState('lunch');
   const [isMealPickerOpen, setIsMealPickerOpen] = useState(false);
+  const slotSectionRef = useRef(null);
+
+  const handleSelectDay = useCallback((day) => {
+    setSelectedDay(day);
+    if (window.innerWidth <= 768 && slotSectionRef.current?.scrollIntoView) {
+      slotSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
   const [activeSlotForPicker, setActiveSlotForPicker] = useState({ day: 'Monday', mealType: 'breakfast' });
   const [activeMealDetail, setActiveMealDetail] = useState(null);
 
@@ -86,7 +96,27 @@ const Planner = () => {
     }
   }, [activeTab, debouncedSearch, selectedApiCategory, fetchRecipes]);
 
-  // Transform MealDB item into clean meal object
+  const pickerRecipes = useMemo(() => {
+    let savedFavorites = [];
+    try {
+      const raw = localStorage.getItem('cleancook-favorites');
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) savedFavorites = parsed;
+    } catch {
+      savedFavorites = [];
+    }
+
+    const seen = new Set();
+    return [...SIGNATURE_BOWLS, ...dummyRecipes, ...savedFavorites].filter((item) => {
+      if (!item) return false;
+      const key = item.id || item.idMeal || (item.name || item.strMeal || '').toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, []);
+
+  // Transform MealDB item into clean meal object with deterministic macros
   const formatApiMeal = (meal) => {
     const ingredients = [];
     for (let i = 1; i <= 10; i++) {
@@ -97,19 +127,26 @@ const Planner = () => {
       }
     }
 
-    return {
+    const seed =
+      Number(meal.idMeal) ||
+      Array.from(String(meal.strMeal || '')).reduce((acc, ch) => acc + ch.charCodeAt(0), 0) ||
+      52772;
+
+    return normalizeRecipeForPlanner({
+      id: meal.idMeal,
       name: meal.strMeal,
-      calories: Math.floor(Math.random() * 250) + 400,
-      protein: Math.floor(Math.random() * 20) + 25,
-      carbs: Math.floor(Math.random() * 30) + 35,
-      fat: Math.floor(Math.random() * 10) + 12,
+      category: meal.strCategory || 'Chef Pick',
+      calories: 400 + (seed % 250),
+      protein: 25 + (seed % 20),
+      carbs: 35 + ((seed * 3) % 30),
+      fat: 12 + ((seed * 7) % 10),
       prepTime: '30 mins',
       tags: [meal.strCategory || 'Chef Pick', meal.strArea || 'International'].filter(Boolean),
       image: meal.strMealThumb,
       ingredients: ingredients.length
         ? ingredients
         : [{ item: meal.strMeal, amount: '1 meal' }]
-    };
+    });
   };
 
   const handleAddApiRecipe = (meal) => {
@@ -200,7 +237,7 @@ const Planner = () => {
                 <DayColumn
                   key={day}
                   dayName={day}
-                  onClick={() => setSelectedDay(day)}
+                  onClick={() => handleSelectDay(day)}
                   isActive={selectedDay === day}
                   calories={nutrients.calories}
                   mealCount={mealCount}
@@ -210,7 +247,7 @@ const Planner = () => {
           </div>
 
           {/* Active Day Planner Slot Card */}
-          <div className="active-day-slot-wrapper">
+          <div className="active-day-slot-wrapper" ref={slotSectionRef}>
             <PlannerSlot
               dayName={selectedDay}
               dayData={{
@@ -435,7 +472,7 @@ const Planner = () => {
       <MealPicker
         isOpen={isMealPickerOpen}
         slotInfo={activeSlotForPicker}
-        recipes={dummyRecipes}
+        recipes={pickerRecipes}
         onSelectMeal={handleSelectMealFromPicker}
         onClose={() => setIsMealPickerOpen(false)}
         onOpenCustomModal={() => handleOpenAddModal(activeSlotForPicker.mealType)}
