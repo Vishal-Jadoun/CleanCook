@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getMealById, extractIngredients } from '../../services/mealDbService';
+import { getMealById, filterByCategory, extractIngredients } from '../../services/mealDbService';
 import { usePlanner } from '../../hooks/usePlanner';
 import { useFavorites } from '../../hooks/useFavorites';
+import RecipeCard from '../../components/RecipeCard/RecipeCard';
 import { SIGNATURE_BOWLS } from '../../data/signatureBowls';
 import localRecipes from '../../data/recipes';
 import './RecipeDetails.css';
@@ -15,6 +16,7 @@ function RecipeDetails() {
   const { isFavorite, toggleFavorite } = useFavorites();
 
   const [recipe, setRecipe] = useState(null);
+  const [relatedRecipes, setRelatedRecipes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [addedToPlanner, setAddedToPlanner] = useState(false);
@@ -145,16 +147,57 @@ function RecipeDetails() {
     };
   }, [id]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRelated() {
+      if (!recipe || !recipe.category) {
+        setRelatedRecipes([]);
+        return;
+      }
+
+      if (recipe.source === 'signature') {
+        const otherBowls = SIGNATURE_BOWLS.filter((b) => b.id !== id);
+        setRelatedRecipes(otherBowls.slice(0, 3));
+        return;
+      }
+
+      try {
+        const list = await filterByCategory(recipe.category);
+        if (!cancelled) {
+          const filtered = (list || [])
+            .filter((item) => String(item.idMeal) !== String(id))
+            .slice(0, 3);
+          setRelatedRecipes(filtered);
+        }
+      } catch {
+        if (!cancelled) {
+          setRelatedRecipes([]);
+        }
+      }
+    }
+
+    loadRelated();
+    return () => {
+      cancelled = true;
+    };
+  }, [recipe, id]);
+
   function handleAddToPlanner() {
     if (!recipe) return;
+
+    const calNum = parseInt(recipe.calories, 10) || 450;
+    const proteinNum = Math.round((calNum * 0.25) / 4);
+    const carbsNum = Math.round((calNum * 0.45) / 4);
+    const fatNum = Math.round((calNum * 0.3) / 9);
 
     const plannerMeal = {
       name: recipe.name,
       image: recipe.image,
-      calories: Math.floor(Math.random() * 300) + 350,
-      protein: Math.floor(Math.random() * 20) + 20,
-      carbs: Math.floor(Math.random() * 30) + 30,
-      fat: Math.floor(Math.random() * 15) + 10,
+      calories: calNum,
+      protein: proteinNum,
+      carbs: carbsNum,
+      fat: fatNum,
       prepTime: recipe.prepTime || '30 mins',
       tags: recipe.tags || [],
       ingredients: recipe.ingredients.map((ing) => ({
@@ -322,6 +365,17 @@ function RecipeDetails() {
           )}
         </div>
       </div>
+
+      {relatedRecipes.length > 0 && (
+        <div className="related-recipes-section">
+          <h2>Related Recipes</h2>
+          <div className="related-recipes-grid" role="list">
+            {relatedRecipes.map((item) => (
+              <RecipeCard key={item.idMeal || item.id} recipe={item} />
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

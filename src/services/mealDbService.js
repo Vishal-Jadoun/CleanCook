@@ -28,6 +28,13 @@ export async function filterByCategory(category) {
   return data.meals || [];
 }
 
+export async function filterByArea(area) {
+  const response = await fetch(`${BASE_URL}/filter.php?a=${encodeURIComponent(area)}`);
+  if (!response.ok) throw new Error('Failed to fetch recipes');
+  const data = await response.json();
+  return data.meals || [];
+}
+
 export function extractIngredients(meal) {
   const ingredients = [];
   for (let i = 1; i <= 20; i++) {

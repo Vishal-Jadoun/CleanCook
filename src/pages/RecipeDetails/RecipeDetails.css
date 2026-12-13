@@ -344,3 +344,26 @@
     gap: 24px;
   }
 }
+
+.related-recipes-section {
+  margin-top: 48px;
+}
+
+.related-recipes-section h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text, #2b253d);
+  margin: 0 0 20px 0;
+}
+
+.related-recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .related-recipes-grid {
+    grid-template-columns: 1fr;
+  }
+}

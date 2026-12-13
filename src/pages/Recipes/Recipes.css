@@ -606,3 +606,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+.recipes-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.recipes-area-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text, #2b253d);
+}
+
+.area-select {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border, #e0e0e0);
+  background: var(--color-bg-card, #ffffff);
+  color: var(--color-text, #2b253d);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}

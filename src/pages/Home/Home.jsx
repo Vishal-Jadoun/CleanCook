@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import CategoryCard from '../../components/CategoryCard/CategoryCard';
+import dummyCategories from '../../data/categories';
 import './Home.css';
 import heroImg from '../../assets/hero.png';
 import cal from '../../assets/calendar.png';
@@ -149,7 +151,7 @@ function Home() {
             <div className="recipeInfo">
               <h4>Grilled Chicken</h4>
               <p>Fresh Greens, Avocado, Chicken</p>
-              <Link to="/recipes" className="addPlannerBtn">View Recipe</Link>
+              <Link to="/recipes?category=Chicken" className="addPlannerBtn">View Recipe</Link>
             </div>
           </div>
 
@@ -160,7 +162,7 @@ function Home() {
             <div className="recipeInfo">
               <h4>Quinoa Buddha Bowl</h4>
               <p>Quinoa, Chickpeas, Fresh Veggies</p>
-              <Link to="/recipes" className="addPlannerBtn">View Recipe</Link>
+              <Link to="/recipe/bowl-1" className="addPlannerBtn">View Recipe</Link>
             </div>
           </div>
 
@@ -171,7 +173,7 @@ function Home() {
             <div className="recipeInfo">
               <h4>Tuna Bowl</h4>
               <p>Fresh Tuna, Mango, Avocado</p>
-              <Link to="/recipes" className="addPlannerBtn">View Recipe</Link>
+              <Link to="/recipe/bowl-3" className="addPlannerBtn">View Recipe</Link>
             </div>
           </div>
 
@@ -182,9 +184,18 @@ function Home() {
             <div className="recipeInfo">
               <h4>Sweet Potato Hash</h4>
               <p>Roasted Sweet Potato, Veggies, Herbs</p>
-              <Link to="/recipes" className="addPlannerBtn">View Recipe</Link>
+              <Link to="/recipe/bowl-2" className="addPlannerBtn">View Recipe</Link>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="categorySection">
+        <h2 className="sectionTitle">Browse by Category</h2>
+        <div className="categoryGrid">
+          {dummyCategories.map((cat) => (
+            <CategoryCard key={cat.name} category={cat} />
+          ))}
         </div>
       </div>
 
