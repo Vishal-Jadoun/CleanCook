@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, memo } from "react";
 import "./BMICalculator.css";
 
 function loadSavedMeasurements() {
@@ -30,7 +30,7 @@ function BMICalculator({ initialHeight, initialWeight }) {
   const [savedMeasurements, setSavedMeasurements] = useState(loadSavedMeasurements);
   const [height, setHeight] = useState(initialHeight ? String(initialHeight) : savedMeasurements.height);
   const [weight, setWeight] = useState(initialWeight ? String(initialWeight) : savedMeasurements.weight);
-  const [bmi, setBmi] = useState("");
+  const [submittedMeasurements, setSubmittedMeasurements] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -59,28 +59,40 @@ function BMICalculator({ initialHeight, initialWeight }) {
       weightNumber <= 0
     ) {
       setError("Enter valid height and weight greater than zero.");
-      setBmi("");
+      setSubmittedMeasurements(null);
       return;
     }
 
-    // Convert centimetres into metres.
-    const heightInMetres = heightNumber / 100;
-
-    // BMI = weight in kg / (height in metres)^2
-    const result = weightNumber / (heightInMetres * heightInMetres);
-
-    setBmi(result.toFixed(1));
+    setSubmittedMeasurements({ height: heightNumber, weight: weightNumber });
     setError("");
   }
 
   function resetCalculator() {
     setHeight("");
     setWeight("");
-    setBmi("");
+    setSubmittedMeasurements(null);
     setError("");
   }
 
-  const category = bmi ? getBmiCategory(bmi) : null;
+  // Memoize BMI value and category badge so they only recalculate on new submission.
+  const bmiData = useMemo(() => {
+    if (!submittedMeasurements) return null;
+
+    // Convert centimetres into metres: BMI = weight / (height in m)^2
+    const heightInMetres = submittedMeasurements.height / 100;
+    const result = (
+      submittedMeasurements.weight /
+      (heightInMetres * heightInMetres)
+    ).toFixed(1);
+
+    return {
+      value: result,
+      category: getBmiCategory(result),
+    };
+  }, [submittedMeasurements]);
+
+  const bmi = bmiData?.value || "";
+  const category = bmiData?.category || null;
 
   return (
     <div className="bmi-calculator">
@@ -98,7 +110,7 @@ function BMICalculator({ initialHeight, initialWeight }) {
           value={height}
           onChange={(event) => {
             setHeight(event.target.value);
-            setBmi("");
+            setSubmittedMeasurements(null);
             setError("");
           }}
           required
@@ -114,7 +126,7 @@ function BMICalculator({ initialHeight, initialWeight }) {
           value={weight}
           onChange={(event) => {
             setWeight(event.target.value);
-            setBmi("");
+            setSubmittedMeasurements(null);
             setError("");
           }}
           required
@@ -155,4 +167,4 @@ function BMICalculator({ initialHeight, initialWeight }) {
   );
 }
 
-export default BMICalculator;
+export default memo(BMICalculator);

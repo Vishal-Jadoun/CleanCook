@@ -82,6 +82,16 @@
   flex-shrink: 0;
 }
 
+.navUserName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text, #2b253d);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .loginBtn {
   display: inline-flex;
   align-items: center;
@@ -89,6 +99,8 @@
   background-color: var(--color-primary, #9c27b0);
   color: #ffffff;
   text-decoration: none;
+  border: none;
+  cursor: pointer;
   padding: 0 20px;
   height: 40px;
   font-size: 14px;
@@ -176,6 +188,15 @@
   .navbarContainer {
     flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  .navbarActions {
+    gap: 8px;
+  }
+
+  .navUserName {
+    font-size: 12px;
+    max-width: 80px;
   }
 
   .navbarLinks {

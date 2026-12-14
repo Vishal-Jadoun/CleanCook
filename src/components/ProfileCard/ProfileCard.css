@@ -27,21 +27,27 @@
   font-weight: 700;
 }
 
+.profile-card-meta {
+  min-width: 0;
+}
+
 .profile-card-meta h3 {
   margin: 0 0 4px;
   font-size: 18px;
   color: #19182d;
+  overflow-wrap: anywhere;
 }
 
 .profile-card-email {
   margin: 0;
   font-size: 13px;
   color: #777387;
+  overflow-wrap: anywhere;
 }
 
 .profile-card-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -80,4 +86,18 @@
 .profile-card-link:hover {
   color: #245c36;
   text-decoration: underline;
+}
+
+@media (max-width: 420px) {
+  .profile-card {
+    padding: 18px;
+  }
+
+  .profile-card-stats {
+    gap: 8px;
+  }
+
+  .profile-card-stats .stat-pill {
+    padding: 8px 4px;
+  }
 }

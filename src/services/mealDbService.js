@@ -1,4 +1,4 @@
-const BASE_URL = 'https://www.themealdb.com/api/json/v1/1';
+const BASE_URL = import.meta.env.VITE_MEALDB_BASE_URL || 'https://www.themealdb.com/api/json/v1/1';
 
 export async function searchMeals(query) {
   const response = await fetch(`${BASE_URL}/search.php?s=${encodeURIComponent(query)}`);
@@ -23,6 +23,13 @@ export async function getCategories() {
 
 export async function filterByCategory(category) {
   const response = await fetch(`${BASE_URL}/filter.php?c=${encodeURIComponent(category)}`);
+  if (!response.ok) throw new Error('Failed to fetch recipes');
+  const data = await response.json();
+  return data.meals || [];
+}
+
+export async function filterByArea(area) {
+  const response = await fetch(`${BASE_URL}/filter.php?a=${encodeURIComponent(area)}`);
   if (!response.ok) throw new Error('Failed to fetch recipes');
   const data = await response.json();
   return data.meals || [];
