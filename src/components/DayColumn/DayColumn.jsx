@@ -29,4 +29,4 @@ const DayColumn = ({ dayName, onClick, isActive, calories = 0, mealCount = 0 }) 
   );
 };
 
-export default DayColumn;
+export default React.memo(DayColumn);

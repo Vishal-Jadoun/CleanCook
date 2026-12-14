@@ -20,11 +20,11 @@ const CATEGORIES = [
 ];
 
 const RECOMMENDED_ITEMS = [
-  { name: 'Organic Bananas', category: 'Produce', price: 1.89, image: '🍌', store: 'FreshCo' },
-  { name: 'Greek Yogurt 0%', category: 'Dairy', price: 3.49, image: '🥛', store: 'DairyMart' },
-  { name: 'Rolled Oats (1kg)', category: 'Pantry', price: 4.20, image: '🌾', store: 'BulkBarn' },
-  { name: 'Grass-fed Beef Steak', category: 'Meat', price: 9.99, image: '🥩', store: 'ButcherCo' },
-  { name: 'Dark Chocolate 85%', category: 'Sweets', price: 3.19, image: '🍫', store: 'SweetShop' }
+  { name: 'Organic Bananas', category: 'Produce', price: 60, image: '🍌', store: 'FreshCo' },
+  { name: 'Greek Yogurt 0%', category: 'Dairy', price: 140, image: '🥛', store: 'DairyMart' },
+  { name: 'Rolled Oats (1kg)', category: 'Pantry', price: 180, image: '🌾', store: 'BulkBarn' },
+  { name: 'Grass-fed Beef Steak', category: 'Meat', price: 450, image: '🥩', store: 'ButcherCo' },
+  { name: 'Dark Chocolate 85%', category: 'Sweets', price: 220, image: '🍫', store: 'SweetShop' }
 ];
 
 /**
@@ -52,6 +52,7 @@ const Shopping = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'pending' | 'purchased'
   const [sortBy, setSortBy] = useState('name-asc'); // 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'qty-desc'
+  const [groupByAisle, setGroupByAisle] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Search, Filter & Sort Logic (Modules 61-66)
@@ -97,6 +98,35 @@ const Shopping = () => {
     showToast('Shopping list copied to clipboard!');
   };
 
+  const downloadListAsTxt = () => {
+    if (!items.length) {
+      showToast('No items to export.', 'info');
+      return;
+    }
+    const lines = [
+      'CleanCook Smart Shopping List',
+      '=============================',
+      ...items.map(
+        (i) =>
+          `[${i.purchased ? 'X' : ' '}] ${i.name} (${i.category || 'Pantry'}) x${i.qty} - ₹${(
+            i.price * i.qty
+          ).toFixed(2)}`
+      ),
+      '-----------------------------',
+      `Estimated Total: ₹${totalPrice.toFixed(2)}`
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'cleancook-shopping-list.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('Downloaded shopping list (.txt)!');
+  };
+
   const pendingCount = items.filter((i) => !i.purchased).length;
   const purchasedCount = items.filter((i) => i.purchased).length;
   const totalUnits = items.reduce((acc, i) => acc + i.qty, 0);
@@ -124,6 +154,9 @@ const Shopping = () => {
           </button>
           <button className="secondary-action-btn" onClick={copyListToClipboard}>
             📋 Copy List
+          </button>
+          <button className="secondary-action-btn" onClick={downloadListAsTxt}>
+            ⬇ Download .txt
           </button>
           <button className="primary-action-btn" onClick={() => setIsModalOpen(true)}>
             + Add Item
@@ -189,6 +222,15 @@ const Shopping = () => {
             <option value="qty-desc">Highest Quantity</option>
           </select>
         </div>
+
+        <button
+          type="button"
+          className={`aisle-toggle-btn ${groupByAisle ? 'active' : ''}`}
+          onClick={() => setGroupByAisle((prev) => !prev)}
+          aria-pressed={groupByAisle}
+        >
+          🗂 Group by Aisle
+        </button>
       </div>
 
       {/* Category Filter Pills */}
@@ -210,6 +252,7 @@ const Shopping = () => {
           <ShoppingList
             items={filteredAndSortedItems}
             totalPrice={totalPrice}
+            groupByAisle={groupByAisle}
             onTogglePurchased={togglePurchased}
             onUpdateQty={updateQty}
             onDelete={deleteItem}

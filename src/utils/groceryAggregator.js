@@ -45,16 +45,16 @@ const CATEGORY_EMOJIS = {
 };
 
 const CATEGORY_PRICES = {
-  Produce: 2.49,
-  Dairy: 3.29,
-  Meat: 8.99,
-  Pantry: 2.99,
-  Fruits: 1.99,
-  Spices: 1.49,
-  Frozen: 4.19,
-  Snacks: 2.79,
-  Beverages: 2.29,
-  Sweets: 3.49
+  Produce: 80,
+  Dairy: 120,
+  Meat: 320,
+  Pantry: 110,
+  Fruits: 90,
+  Spices: 60,
+  Frozen: 180,
+  Snacks: 100,
+  Beverages: 90,
+  Sweets: 150
 };
 
 /**

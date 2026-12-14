@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Modal from '../common/Modal';
 import { FormInput, FormSelect } from '../common/FormInputs';
 import './AddItemModal.css';
@@ -28,6 +28,13 @@ const AddItemModal = ({ isOpen, onClose, onAdd }) => {
 
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const nameInputRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen && nameInputRef.current) {
+      nameInputRef.current.focus();
+    }
+  }, [isOpen]);
 
   const validateField = (field, value) => {
     switch (field) {
@@ -37,7 +44,7 @@ const AddItemModal = ({ isOpen, onClose, onAdd }) => {
         return '';
       case 'price':
         if (value === '' || value === null) return 'Price is required.';
-        if (Number(value) <= 0) return 'Price must be greater than $0.00.';
+        if (Number(value) <= 0) return 'Price must be greater than ₹0.00.';
         return '';
       case 'qty':
         if (!value || Number(value) < 1) return 'Quantity must be at least 1.';
@@ -101,6 +108,7 @@ const AddItemModal = ({ isOpen, onClose, onAdd }) => {
     <Modal isOpen={isOpen} title="Add Grocery Item" onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate className="add-item-form">
         <FormInput
+          ref={nameInputRef}
           label="Item Name"
           id="name"
           placeholder="e.g. Organic Almond Milk"
@@ -132,7 +140,7 @@ const AddItemModal = ({ isOpen, onClose, onAdd }) => {
 
         <div className="form-row-2col">
           <FormInput
-            label="Price ($)"
+            label="Price (₹)"
             id="price"
             type="number"
             step="0.01"

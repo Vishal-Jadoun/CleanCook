@@ -5,7 +5,7 @@ import './FormInputs.css';
  * Reusable Form Input Component (Modules 55-60)
  * Includes field validation display, labels, and accessible states.
  */
-export const FormInput = ({
+export const FormInput = React.forwardRef(({
   label,
   id,
   type = 'text',
@@ -19,7 +19,7 @@ export const FormInput = ({
   max,
   step,
   className = ''
-}) => {
+}, ref) => {
   return (
     <div className={`form-field-group ${className}`}>
       {label && (
@@ -28,6 +28,7 @@ export const FormInput = ({
         </label>
       )}
       <input
+        ref={ref}
         id={id}
         name={id}
         type={type}
@@ -43,7 +44,9 @@ export const FormInput = ({
       {error && <span className="field-error-text">{error}</span>}
     </div>
   );
-};
+});
+
+FormInput.displayName = 'FormInput';
 
 export const FormSelect = ({
   label,
