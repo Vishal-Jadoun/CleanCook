@@ -253,7 +253,7 @@ function Profile() {
 
         {message && <p role="status">{message}</p>}
 
-        <form id="profile-form" onSubmit={handleSave}>
+        <form id="profile-form" onSubmit={handleSave} noValidate>
           <div className="profile-section-card">
             <div className="section-header">
               <h2>👤 Personal Information</h2>

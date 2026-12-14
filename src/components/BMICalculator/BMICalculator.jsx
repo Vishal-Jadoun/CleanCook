@@ -99,7 +99,7 @@ function BMICalculator({ initialHeight, initialWeight }) {
       <h3>BMI Calculator</h3>
       <p>Enter your height and weight to calculate your Body Mass Index.</p>
 
-      <form onSubmit={calculateBmi}>
+      <form onSubmit={calculateBmi} noValidate>
         <label htmlFor="bmi-height">Height (cm)</label>
         <input
           id="bmi-height"
