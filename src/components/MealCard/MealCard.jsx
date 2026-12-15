@@ -58,21 +58,21 @@ const MealCard = ({ meal, onClose, onExportIngredients }) => {
   const prepTime = meal.prepTime || '20 mins';
 
   return (
-    <div className="meal-card-overlay" onClick={onClose}>
-      <div className="meal-card-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="meal-image-container">
-          <button className="back-btn-overlay" onClick={onClose} type="button">
+    <div className="meal-card-backdrop" onClick={onClose}>
+      <div className="meal-card-modal-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="meal-hero-container">
+          <button className="card-header-btn back" onClick={onClose} type="button" aria-label="Close">
             ←
           </button>
 
           <img
             src={meal.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80'}
             alt={meal.name}
-            className="meal-hero-img"
+            className="meal-cover-photo"
           />
 
           <button
-            className={`heart-btn-overlay ${isFavorite ? 'active' : ''}`}
+            className={`card-header-btn heart ${isFavorite ? 'active' : ''}`}
             onClick={handleToggleFavorite}
             type="button"
             aria-label="Toggle favorite"
@@ -81,55 +81,55 @@ const MealCard = ({ meal, onClose, onExportIngredients }) => {
           </button>
         </div>
 
-        <div className="nutrient-pills">
-          <div className="pill kcal">
-            <span className="pill-label">Kcal</span>
-            <span className="pill-value">{calories}</span>
+        <div className="nutrient-capsules-row">
+          <div className="capsule kcal">
+            <span className="capsule-label">Kcal</span>
+            <span className="capsule-value">{calories}</span>
           </div>
-          <div className="pill protein">
-            <span className="pill-label">Protein</span>
-            <span className="pill-value">{protein}g</span>
+          <div className="capsule protein">
+            <span className="capsule-label">Protein</span>
+            <span className="capsule-value">{protein}g</span>
           </div>
-          <div className="pill fat">
-            <span className="pill-label">Fat</span>
-            <span className="pill-value">{fat}g</span>
+          <div className="capsule fat">
+            <span className="capsule-label">Fat</span>
+            <span className="capsule-value">{fat}g</span>
           </div>
-          <div className="pill carbs">
-            <span className="pill-label">Carbs</span>
-            <span className="pill-value">{carbs}g</span>
+          <div className="capsule carbs">
+            <span className="capsule-label">Carbs</span>
+            <span className="capsule-value">{carbs}g</span>
           </div>
         </div>
 
-        <div className="meal-details">
-          <h2>{meal.name}</h2>
+        <div className="meal-content-body">
+          <h2 className="meal-modal-title">{meal.name}</h2>
 
-          <div className="meal-meta">
-            <span>🔥 {calories} Kcal</span>
-            <span>⏱ {prepTime}</span>
+          <div className="meal-meta-pills">
+            <span className="meta-badge">🔥 {calories} Kcal</span>
+            <span className="meta-badge">⏱ {prepTime}</span>
           </div>
 
-          <div className="tags-container">
+          <div className="tags-strip">
             {tags.map((tag, index) => (
-              <span key={index} className="meal-tag">{tag}</span>
+              <span key={index} className="meal-category-tag">{tag}</span>
             ))}
           </div>
 
-          <div className="ingredients-section">
-            <h3>Ingredients</h3>
+          <div className="ingredients-card-section">
+            <h3 className="section-heading">Ingredients</h3>
 
             {ingredients.length > 0 ? (
-              <ul className="ingredients-list">
+              <ul className="ingredients-checklist">
                 {ingredients.map((ing, index) => (
-                  <li key={index}>
-                    <span className="ing-name">{ing.item || ing.name}</span>
-                    <span className="ing-amount">
+                  <li key={index} className="ingredient-row">
+                    <span className="ingredient-name">{ing.item || ing.name}</span>
+                    <span className="ingredient-qty">
                       {ing.amount || ing.measure || '1 serving'}
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p>Standard pantry ingredients required.</p>
+              <p className="no-ingredients-hint">Standard pantry ingredients required.</p>
             )}
           </div>
 

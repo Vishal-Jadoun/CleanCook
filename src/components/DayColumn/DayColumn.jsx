@@ -12,7 +12,6 @@ const DayColumn = ({ dayName, onClick, isActive, calories = 0, mealCount = 0 }) 
       type="button"
       aria-label={`Select ${dayName}`}
     >
-      <span className="displayname">{dayName}</span>
       <span className="day-abbr-text">{abbr}</span>
       <span className="day-full-text">{dayName}</span>
 
